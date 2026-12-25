@@ -5,7 +5,7 @@ Breachpoint is a mobile-first 3D first-person shooter prototype built with Godot
 ## Current prototype
 
 - First-person movement, jumping, mouse look and touch look.
-- Touch movement pad plus on-screen fire and reload controls.
+- Visible touch joystick, touch aiming, and on-screen fire, reload and jump controls.
 - Hitscan rifle with a 12-round magazine, reserve ammunition and reload timing.
 - Enemy AI that pursues the player and attacks at close range.
 - Increasing survival waves with enemy health and player health.
