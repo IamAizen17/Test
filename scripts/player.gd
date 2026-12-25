@@ -111,6 +111,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func set_mobile_move(value: Vector2) -> void:
 	mobile_move = value.limit_length(1.0)
 
+func jump() -> void:
+	if not is_dead and is_on_floor():
+		velocity.y = jump_velocity
+
 func rotate_from_touch(delta: Vector2) -> void:
 	rotate_view(delta * touch_sensitivity)
 
