@@ -10,6 +10,7 @@ Breachpoint is a mobile-first 3D first-person shooter prototype built with Godot
 - Enemy AI that pursues the player and attacks at close range.
 - Increasing survival waves with enemy health and player health.
 - A 3D arena with cover, collision, directional lighting and a procedural sky.
+- A visible first-person rifle model, generated from procedural meshes.
 - All prototype geometry is generated from Godot primitives, so no external asset downloads are required.
 
 ## Run
@@ -21,6 +22,10 @@ Breachpoint is a mobile-first 3D first-person shooter prototype built with Godot
 Desktop: WASD to move, mouse to aim and fire, Space to jump, R to reload, Escape to release or capture the mouse.
 
 Mobile: use the left side of the screen to move, drag the right side to aim, and use the FIRE and RELOAD buttons. The game is designed for landscape orientation.
+
+## Validation
+
+GitHub Actions runs a headless Godot import and a scene smoke test on pushes to the prototype branch and pull requests targeting main.
 
 ## Project layout
 
