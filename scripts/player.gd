@@ -22,10 +22,50 @@ var fire_cooldown: float = 0.0
 
 func _ready() -> void:
 	camera = $Camera3D
+	_build_weapon()
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	health_changed.emit(health, max_health)
 	ammo_changed.emit(ammo, reserve_ammo)
+
+func _build_weapon() -> void:
+	var receiver := MeshInstance3D.new()
+	var receiver_mesh := BoxMesh.new()
+	receiver_mesh.size = Vector3(0.19, 0.17, 0.56)
+	receiver.mesh = receiver_mesh
+	receiver.position = Vector3(0.32, -0.27, -0.52)
+	receiver.material_override = _weapon_material(Color(0.075, 0.09, 0.105), 0.42)
+	receiver.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	camera.add_child(receiver)
+
+	var barrel := MeshInstance3D.new()
+	var barrel_mesh := CylinderMesh.new()
+	barrel_mesh.top_radius = 0.035
+	barrel_mesh.bottom_radius = 0.035
+	barrel_mesh.height = 0.34
+	barrel.mesh = barrel_mesh
+	barrel.rotation.x = PI / 2.0
+	barrel.position = Vector3(0.32, -0.235, -0.94)
+	barrel.material_override = _weapon_material(Color(0.035, 0.04, 0.045), 0.3)
+	barrel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	camera.add_child(barrel)
+
+	var grip := MeshInstance3D.new()
+	var grip_mesh := BoxMesh.new()
+	grip_mesh.size = Vector3(0.12, 0.24, 0.16)
+	grip.mesh = grip_mesh
+	grip.position = Vector3(0.32, -0.43, -0.43)
+	grip.rotation.x = deg_to_rad(-12)
+	grip.material_override = _weapon_material(Color(0.12, 0.13, 0.14), 0.8)
+	grip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	camera.add_child(grip)
+
+func _weapon_material(color: Color, roughness_value: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = 0.72
+	material.roughness = roughness_value
+	return material
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
