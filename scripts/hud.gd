@@ -9,6 +9,7 @@ var enemy_label: Label
 var status_label: Label
 var fire_button: Button
 var reload_button: Button
+var restart_button: Button
 var move_touch_id: int = -1
 var look_touch_id: int = -1
 var move_origin: Vector2 = Vector2.ZERO
@@ -18,6 +19,8 @@ var touch_enabled: bool = false
 func _ready() -> void:
 	_build_ui()
 	touch_enabled = OS.has_feature("mobile")
+	if touch_enabled:
+		status_label.text = "LEFT SIDE MOVE  |  RIGHT SIDE AIM  |  FIRE / RELOAD"
 
 func bind_player(value) -> void:
 	player = value
@@ -75,6 +78,18 @@ func _build_ui() -> void:
 	reload_button.anchor_right = 1.0
 	reload_button.anchor_bottom = 1.0
 
+	restart_button = _button(root, "RESTART", Vector2(-90, 70), Vector2(180, 56))
+	restart_button.anchor_left = 0.5
+	restart_button.anchor_top = 0.5
+	restart_button.anchor_right = 0.5
+	restart_button.anchor_bottom = 0.5
+	restart_button.offset_left = -90
+	restart_button.offset_top = 70
+	restart_button.offset_right = 90
+	restart_button.offset_bottom = 126
+	restart_button.visible = false
+	restart_button.pressed.connect(_restart_game)
+
 func _label(parent: Control, value: String, pos: Vector2, dimensions: Vector2, font_size: int, alignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
 	label.text = value
@@ -113,8 +128,12 @@ func set_enemy_count(value: int) -> void:
 	enemy_label.text = "HOSTILES %02d" % value
 
 func show_game_over(final_wave: int) -> void:
-	status_label.text = "MISSION FAILED  |  REACHED WAVE %d  |  RESTART TO TRY AGAIN" % final_wave
+	status_label.text = "MISSION FAILED  |  REACHED WAVE %d" % final_wave
 	status_label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.25))
+	restart_button.visible = true
+
+func _restart_game() -> void:
+	get_tree().reload_current_scene()
 
 func _input(event: InputEvent) -> void:
 	if not touch_enabled or not is_instance_valid(player):
@@ -122,7 +141,7 @@ func _input(event: InputEvent) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x > screen.x - 170.0 and event.position.y > screen.y - 180.0:
+			if event.position.x > screen.x - 270.0 and event.position.y > screen.y - 190.0:
 				return
 			if event.position.x < screen.x * 0.46 and event.position.y > screen.y * 0.42:
 				move_touch_id = event.index
