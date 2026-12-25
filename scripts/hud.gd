@@ -51,6 +51,7 @@ func _build_ui() -> void:
 
 	health_text = _label(root, "HEALTH 100", Vector2(24, 24), Vector2(220, 26), 16)
 	health_bar = ProgressBar.new()
+	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	health_bar.position = Vector2(24, 54)
 	health_bar.size = Vector2(220, 16)
 	health_bar.show_percentage = false
@@ -140,6 +141,7 @@ func _build_ui() -> void:
 
 func _label(parent: Control, value: String, pos: Vector2, dimensions: Vector2, font_size: int, alignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.text = value
 	label.position = pos
 	label.size = dimensions
