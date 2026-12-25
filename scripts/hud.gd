@@ -10,6 +10,9 @@ var status_label: Label
 var fire_button: Button
 var reload_button: Button
 var restart_button: Button
+var jump_button: Button
+var joystick_base: Panel
+var joystick_knob: Panel
 var move_touch_id: int = -1
 var look_touch_id: int = -1
 var move_origin: Vector2 = Vector2.ZERO
@@ -19,6 +22,7 @@ var touch_enabled: bool = false
 func _ready() -> void:
 	_build_ui()
 	touch_enabled = OS.has_feature("mobile")
+	joystick_base.visible = touch_enabled
 	if touch_enabled:
 		status_label.text = "LEFT SIDE MOVE  |  RIGHT SIDE AIM  |  FIRE / RELOAD"
 
@@ -26,6 +30,7 @@ func bind_player(value) -> void:
 	player = value
 	fire_button.pressed.connect(player.fire)
 	reload_button.pressed.connect(player.reload)
+	jump_button.pressed.connect(player.jump)
 
 func _build_ui() -> void:
 	var root := Control.new()
@@ -90,6 +95,49 @@ func _build_ui() -> void:
 	restart_button.visible = false
 	restart_button.pressed.connect(_restart_game)
 
+	joystick_base = Panel.new()
+	joystick_base.position = Vector2(34, -178)
+	joystick_base.size = Vector2(136, 136)
+	joystick_base.anchor_top = 1.0
+	joystick_base.anchor_bottom = 1.0
+	joystick_base.offset_left = 34
+	joystick_base.offset_top = -178
+	joystick_base.offset_right = 170
+	joystick_base.offset_bottom = -42
+	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var base_style := StyleBoxFlat.new()
+	base_style.bg_color = Color(0.12, 0.16, 0.2, 0.48)
+	base_style.corner_radius_top_left = 68
+	base_style.corner_radius_top_right = 68
+	base_style.corner_radius_bottom_left = 68
+	base_style.corner_radius_bottom_right = 68
+	base_style.border_width_left = 2
+	base_style.border_width_top = 2
+	base_style.border_width_right = 2
+	base_style.border_width_bottom = 2
+	base_style.border_color = Color(0.72, 0.8, 0.88, 0.65)
+	joystick_base.add_theme_stylebox_override("panel", base_style)
+	root.add_child(joystick_base)
+
+	joystick_knob = Panel.new()
+	joystick_knob.position = Vector2(41, 41)
+	joystick_knob.size = Vector2(54, 54)
+	joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var knob_style := StyleBoxFlat.new()
+	knob_style.bg_color = Color(0.72, 0.8, 0.88, 0.8)
+	knob_style.corner_radius_top_left = 27
+	knob_style.corner_radius_top_right = 27
+	knob_style.corner_radius_bottom_left = 27
+	knob_style.corner_radius_bottom_right = 27
+	joystick_knob.add_theme_stylebox_override("panel", knob_style)
+	joystick_base.add_child(joystick_knob)
+
+	jump_button = _button(root, "JUMP", Vector2(-250, -196), Vector2(86, 72))
+	jump_button.anchor_left = 1.0
+	jump_button.anchor_top = 1.0
+	jump_button.anchor_right = 1.0
+	jump_button.anchor_bottom = 1.0
+
 func _label(parent: Control, value: String, pos: Vector2, dimensions: Vector2, font_size: int, alignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
 	label.text = value
@@ -148,6 +196,7 @@ func _input(event: InputEvent) -> void:
 				move_origin = event.position
 				move_vector = Vector2.ZERO
 				player.set_mobile_move(move_vector)
+				joystick_knob.position = Vector2(41, 41)
 			else:
 				look_touch_id = event.index
 		else:
@@ -155,11 +204,13 @@ func _input(event: InputEvent) -> void:
 				move_touch_id = -1
 				move_vector = Vector2.ZERO
 				player.set_mobile_move(move_vector)
+				joystick_knob.position = Vector2(41, 41)
 			if event.index == look_touch_id:
 				look_touch_id = -1
 	elif event is InputEventScreenDrag:
 		if event.index == move_touch_id:
 			move_vector = ((event.position - move_origin) / 72.0).limit_length(1.0)
 			player.set_mobile_move(move_vector)
+			joystick_knob.position = Vector2(41, 41) + move_vector * 35.0
 		elif event.index == look_touch_id:
 			player.rotate_from_touch(event.relative)
